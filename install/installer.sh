@@ -647,10 +647,8 @@ server {
     }
 
     location ~ \.php$ {
-        try_files \$uri =404;
-
         include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:${PHP_FPM_SOCKET};
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
 
     location ~ /\.(?!well-known).* {
