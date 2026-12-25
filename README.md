@@ -7,80 +7,65 @@
   </a>
 </p>
 
-# Gradexa Website
+# Gradexa™
 
-Pterodactyl® is a free, open-source game server management panel built with PHP, React, and Go. Designed with security
-in mind, Pterodactyl runs all game servers in isolated Docker containers while exposing a beautiful and intuitive
-UI to end users.
+**Sistem Manajemen Pengumuman Kelulusan Sekolah**
 
-Stop settling for less. Make game servers a first class citizen on your platform.
+Gradexa™ adalah aplikasi web untuk membantu sekolah dalam mengelola dan memublikasikan pengumuman hasil kelulusan siswa secara mudah, terstruktur, dan efisien.
 
-## What's new in v2
+Dibangun menggunakan PHP dan MySQL, Gradexa menyediakan berbagai fitur untuk membantu administrator dan guru dalam mengelola data serta menyampaikan informasi kelulusan kepada siswa melalui satu platform terpusat.
 
-This branch (`2.0-develop`) is where Pterodactyl v2 is being built. It is under active development; the current
-stable release line lives on [`1.0-develop`](https://github.com/pterodactyl/panel/tree/1.0-develop).
+Gradexa hadir untuk menjadikan proses pengumuman kelulusan sekolah lebih sederhana, terorganisasi, dan mudah diakses.
 
-* **Extension SDK** — extend the panel through a versioned API instead of editing core files, so your changes
-  survive updates. Example extensions live in [pterodactyl/extensions](https://github.com/pterodactyl/extensions).
-* **Fully modernized tech stack** — Vite, React 19, TanStack Router and Query, Tailwind 4 and Laravel 13.
-* **Brand new admin area** — the admin and client areas are now a single React application with one design.
-* **One-click egg importer** — browse the egg catalog and import directly from the panel.
-* **Theming with design tokens** — restyle the panel without rebuilding it.
-* **Still 100% free and open source** — MIT licensed, as always.
+## Fitur Utama
 
-## Documentation
+- **Pengumuman Kelulusan** — mengelola dan memublikasikan hasil kelulusan siswa melalui satu platform.
+- **Manajemen Data Siswa** — mengelola informasi siswa yang berkaitan dengan pengumuman kelulusan.
+- **Dasbor Administrator** — mengelola pengaturan aplikasi dan data pengumuman kelulusan.
+- **Akses Guru** — menyediakan hak akses khusus bagi guru.
+- **Identitas Sekolah** — menyesuaikan informasi dan identitas sekolah.
+- **Manajemen Basis Data** — menyimpan dan mengelola data aplikasi menggunakan MySQL atau MariaDB.
+- **Antarmuka Sederhana** — dirancang agar mudah digunakan oleh administrator maupun guru.
 
-* [Panel Documentation](https://docs.pterodactyl.io/v2/panel/getting-started)
-* [Wings Documentation](https://docs.pterodactyl.io/v2/wings/installing)
-* Or, get additional help [via Discord](https://discord.gg/pterodactyl)
+## Teknologi yang Digunakan
 
-## Sponsors
+Gradexa dikembangkan menggunakan teknologi berikut:
 
-I would like to extend my sincere thanks to the following sponsors for helping fund Pterodactyl's development.
-[Interested in becoming a sponsor?](https://github.com/sponsors/pterodactyl)
+- **PHP** — sebagai bahasa pemrograman sisi server.
+- **MySQL / MariaDB** — sebagai sistem manajemen basis data.
+- **HTML, CSS, dan JavaScript** — untuk membangun antarmuka aplikasi.
 
-| Company                                                                           | About                                                                                                                                                                                                                                           |
-|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [**Buildurly**](https://buildurly.com/)                                           | Buildurly is a hardware procurement company. They deliver tailored, enterprise-grade hardware solutions designed around your unique needs. From sourcing to delivery, Buildurly's white-glove service ensures a seamless, worry-free, professional experience.                                                                                                                                          |
-| [**Hosturly**](https://hosturly.com/)                                             | Hosturly is an enterprise hosting provider. They provide cost-effective, high-performance, and reliable services, including VPS, Web, Dedicated, and Colocation.                                                                                |
-| [**indifferent broccoli**](https://indifferentbroccoli.com/)                      | indifferent broccoli is a game server hosting and rental company. With them, you get top-notch computer power for your gaming sessions. They destroy lag, latency, and complexity--letting you focus on the fun stuff.                         |
-| [**Infraly, LLC**](https://infraly.co/)                                           | Infraly is an infrastructure company powering the next generation of online services. Through their brands, Infraly delivers cutting-edge solutions across multiple markets. Their vertically integrated approach provides unmatched performance, scalability, and reliability, giving our customers full control.                                                                                     |
-| [**MineStrator**](https://minestrator.com/)                                       | MineStrator is a game server hosting provider. Looking for the most high-end French hosting company for your Minecraft server? More than 24,000 members on our Discord trust us. Give us a try!                                                |
-| [**Physgun**](https://physgun.com/)                                               | Physgun is a game server hosting provider. Most providers rent rack space and rebrand a panel. At Physgun, they engineer the performance, write the features, and staff the support. Physgun truly is game hosting perfected!                   |
-| [**WISP**](https://wisp.gg/)                                                      | WISP is an industry-leading SaaS platform for game server management, designed for hosting companies, gaming organizations, and enthusiasts. WISP combines modern, intuitive interfaces with powerful tools, making server deployment and administration seamless, scalable, and efficient.                                                                                                                 |
+## Dokumentasi
 
+Panduan penggunaan, instalasi, konfigurasi, dan informasi lainnya tersedia melalui situs dokumentasi resmi Gradexa.
 
-### Supported Games
+- [Dokumentasi Gradexa](https://docs.gradexa.web.id)
+- [Situs Resmi Gradexa](https://gradexa.web.id)
 
-Pterodactyl supports a wide variety of games by utilizing Docker containers to isolate each instance. This gives
-you the power to run game servers without bloating machines with a host of additional dependencies.
+## Memulai
 
-Some of our core supported games include:
+Untuk menggunakan Gradexa, siapkan server web yang mendukung PHP serta MySQL atau MariaDB.
 
-* Minecraft — including Paper, Sponge, Bungeecord, Waterfall, and more
-* Rust
-* Terraria
-* Teamspeak
-* Mumble
-* Team Fortress 2
-* Counter Strike: Global Offensive
-* Garry's Mod
-* ARK: Survival Evolved
+Petunjuk instalasi, persyaratan sistem, dan konfigurasi aplikasi akan tersedia melalui dokumentasi resmi Gradexa.
 
-In addition to our standard nest of supported games, our community is constantly pushing the limits of this software
-and there are plenty more games available provided by the community. Some of these games include:
+## Keamanan
 
-* Factorio
-* San Andreas: MP
-* Pocketmine MP
-* Squad
-* Xonotic
-* Starmade
-* Discord ATLBot, and most other Node.js/Python discord bots
-* [and many more...](https://eggs.pterodactyl.io)
+Gradexa dikembangkan dengan memperhatikan aspek keamanan aplikasi. Meskipun demikian, administrator tetap bertanggung jawab untuk memastikan konfigurasi server dilakukan dengan benar, menjaga kerahasiaan kredensial basis data, serta melakukan pencadangan data secara berkala.
 
-## License
+**Penting:** Gunakan lingkungan hosting yang aman dan hindari menyimpan informasi sensitif tanpa perlindungan yang memadai.
 
-Pterodactyl® Copyright © 2015 - 2022 Dane Everitt and contributors.
+## Kontribusi
 
-Code released under the [MIT License](./LICENSE.md).
+Kami terbuka terhadap saran, masukan, dan laporan masalah untuk membantu pengembangan Gradexa.
+
+Jika menemukan kesalahan atau memiliki ide untuk meningkatkan Gradexa, silakan sampaikan melalui repositori GitHub proyek ini.
+
+## Lisensi
+
+Informasi mengenai lisensi Gradexa™ tersedia dalam berkas lisensi yang disertakan pada repositori proyek.
+
+---
+
+**Gradexa™**
+
+*Mempermudah Pengumuman Kelulusan Sekolah.*
