@@ -1,19 +1,17 @@
 
 #!/usr/bin/env bash
 
-# =========================================================
+# ============================================================
 # GRADEXA INSTALLER
-# Version : 1.0.0
+# Version : 1.1.0
 # OS      : Ubuntu 24.04 LTS
-# Author  : Melunox
-# =========================================================
+# Repository: https://github.com/melunoxid/gradexa
+# ============================================================
 
 set -Eeuo pipefail
 
 REPO_URL="https://github.com/melunoxid/gradexa.git"
 
-SOURCE_DIR=""
-LOCAL_REPO=""
 WEB_ROOT="/var/www/gradexa"
 SOURCE_ROOT="/opt/gradexa/source"
 BACKUP_ROOT="/var/backups/gradexa"
@@ -29,6 +27,9 @@ APP_URL=""
 PHP_VERSION="8.3"
 PHP_FPM_SOCKET="/run/php/php8.3-fpm.sock"
 
+SOURCE_DIR=""
+LOCAL_REPO=""
+
 INSTALL_STARTED=0
 INSTALL_COMPLETE=0
 
@@ -40,11 +41,11 @@ CREATED_NGINX_CONFIG=0
 CREATED_PHP_CONFIG=0
 
 DEFAULT_SITE_DISABLED=0
-DEFAULT_SITE_BACKUP=""
+DEFAULT_SITE_BACKUP="/root/gradexa-default-nginx.backup"
 
-# =========================================================
-# COLORS
-# =========================================================
+# ============================================================
+# OUTPUT
+# ============================================================
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -68,12 +69,12 @@ error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
-# =========================================================
-# CLEANUP
-# =========================================================
+# ============================================================
+# ROLLBACK
+# ============================================================
 
 rollback() {
-    warning "Menjalankan rollback instalasi Gradexa..."
+    warning "Memulai rollback Gradexa..."
 
     if [[ "$CREATED_NGINX_CONFIG" == "1" ]]; then
         rm -f /etc/nginx/sites-enabled/gradexa
@@ -85,8 +86,9 @@ rollback() {
     fi
 
     if [[ "$DEFAULT_SITE_DISABLED" == "1" ]]; then
-        if [[ -n "$DEFAULT_SITE_BACKUP" && -e "$DEFAULT_SITE_BACKUP" ]]; then
-            mv "$DEFAULT_SITE_BACKUP" /etc/nginx/sites-enabled/default
+        if [[ -e "$DEFAULT_SITE_BACKUP" || -L "$DEFAULT_SITE_BACKUP" ]]; then
+            cp -a "$DEFAULT_SITE_BACKUP" /etc/nginx/sites-enabled/default
+            rm -f "$DEFAULT_SITE_BACKUP"
         fi
     fi
 
@@ -110,7 +112,8 @@ rollback() {
 
     systemctl reload nginx >/dev/null 2>&1 || true
 
-    warning "Rollback selesai. Paket sistem yang sudah dipasang tidak dihapus."
+    warning "Rollback selesai."
+    warning "Paket sistem yang sudah terpasang tidak dihapus."
 }
 
 on_exit() {
@@ -118,8 +121,10 @@ on_exit() {
 
     trap - EXIT
 
-    if [[ "$status" -ne 0 && "$INSTALL_STARTED" == "1" && "$INSTALL_COMPLETE" == "0" ]]; then
-        error "Instalasi gagal pada proses sebelumnya."
+    if [[ "$status" -ne 0 &&
+          "$INSTALL_STARTED" == "1" &&
+          "$INSTALL_COMPLETE" == "0" ]]; then
+        error "Instalasi gagal."
         rollback
     fi
 
@@ -128,28 +133,22 @@ on_exit() {
 
 trap on_exit EXIT
 
-# =========================================================
-# BASIC CHECK
-# =========================================================
+# ============================================================
+# SYSTEM CHECK
+# ============================================================
 
 check_root() {
     if [[ "$EUID" -ne 0 ]]; then
         error "Jalankan installer sebagai root."
-        echo "Contoh: sudo bash installer.sh"
         exit 1
     fi
 }
 
 check_os() {
-    if [[ ! -f /etc/os-release ]]; then
-        error "Tidak dapat mendeteksi sistem operasi."
-        exit 1
-    fi
-
     source /etc/os-release
 
     if [[ "$ID" != "ubuntu" || "$VERSION_ID" != "24.04" ]]; then
-        error "Installer ini hanya mendukung Ubuntu 24.04 LTS."
+        error "Installer hanya mendukung Ubuntu 24.04 LTS."
         exit 1
     fi
 
@@ -157,18 +156,42 @@ check_os() {
 }
 
 check_existing_installation() {
-    if [[ -e "$WEB_ROOT" ]]; then
-        error "Direktori $WEB_ROOT sudah ada."
+    if [[ -e "$WEB_ROOT" || -L "$WEB_ROOT" ]]; then
+        error "$WEB_ROOT sudah ada."
         exit 1
     fi
 
     if [[ -e "$SOURCE_ROOT" ]]; then
-        error "Direktori $SOURCE_ROOT sudah ada."
+        error "$SOURCE_ROOT sudah ada."
         exit 1
     fi
 
     if [[ -e /etc/nginx/sites-available/gradexa ]]; then
-        error "Konfigurasi Nginx Gradexa sudah ada."
+        error "Konfigurasi Gradexa sudah ada."
+        exit 1
+    fi
+
+    if [[ -e "$DEFAULT_SITE_BACKUP" ]]; then
+        error "File backup Nginx lama ditemukan: $DEFAULT_SITE_BACKUP"
+        exit 1
+    fi
+}
+
+check_resources() {
+    local ram disk
+
+    ram=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+    disk=$(df -BG / | awk 'NR==2 {gsub("G","",$2); print $2}')
+
+    info "RAM: ${ram} MB"
+    info "Disk root: ${disk} GB"
+
+    if (( ram < 1024 )); then
+        warning "RAM kurang dari 1 GB."
+    fi
+
+    if (( disk < 10 )); then
+        error "Storage minimal 10 GB."
         exit 1
     fi
 }
@@ -178,13 +201,12 @@ install_base_packages() {
 
     apt-get update
 
-    apt-get install -y \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y \
         ca-certificates \
         curl \
         git \
         openssl \
-        iproute2 \
-        gnupg
+        iproute2
 
     success "Dependensi dasar terpasang."
 }
@@ -192,8 +214,9 @@ install_base_packages() {
 check_internet() {
     info "Memeriksa koneksi internet..."
 
-    if ! curl -4 -fsS --max-time 10 https://github.com >/dev/null; then
-        error "Tidak dapat mengakses GitHub."
+    if ! curl -4 -fsS --max-time 10 \
+        https://github.com >/dev/null; then
+        error "Koneksi ke GitHub gagal."
         exit 1
     fi
 
@@ -214,40 +237,21 @@ check_ports() {
     success "Port 80 dan 443 tersedia."
 }
 
-check_resources() {
-    local ram
-    local disk
-
-    ram=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-    disk=$(df -BG / | awk 'NR==2 {gsub("G","",$2); print $2}')
-
-    info "RAM terdeteksi: ${ram} MB"
-    info "Disk root terdeteksi: ${disk} GB"
-
-    if (( ram < 1024 )); then
-        warning "RAM kurang dari 1 GB. Instalasi tetap dilanjutkan."
-    fi
-
-    if (( disk < 10 )); then
-        error "Storage root minimal 10 GB."
-        exit 1
-    fi
-}
-
-# =========================================================
-# USER INPUT
-# =========================================================
+# ============================================================
+# INSTALLATION INPUT
+# ============================================================
 
 get_public_ip() {
-    local detected_ip=""
+    local ip=""
 
-    detected_ip=$(curl -4 -fsS --max-time 8 https://api.ipify.org 2>/dev/null || true)
+    ip=$(curl -4 -fsS --max-time 8 \
+        https://api.ipify.org 2>/dev/null || true)
 
-    if [[ -z "$detected_ip" ]]; then
-        detected_ip=$(hostname -I | awk '{print $1}')
+    if [[ -z "$ip" ]]; then
+        ip=$(hostname -I | awk '{print $1}')
     fi
 
-    echo "$detected_ip"
+    printf '%s' "$ip"
 }
 
 get_installation_settings() {
@@ -257,28 +261,24 @@ get_installation_settings() {
 
     echo
     echo "=========================================="
-    echo "         GRADEXA INSTALLATION"
+    echo "          GRADEXA INSTALLATION"
     echo "=========================================="
-
     echo
+
     read -rp "Domain Gradexa (kosongkan untuk IP): " DOMAIN
 
     if [[ -z "$DOMAIN" ]]; then
         if [[ -z "$detected_ip" ]]; then
-            error "IP tidak terdeteksi."
+            error "IP VPS tidak dapat dideteksi."
             exit 1
         fi
 
         APP_URL="http://${detected_ip}"
+
     else
         DOMAIN="${DOMAIN,,}"
 
-        if [[ ! "$DOMAIN" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]]; then
-            error "Format domain tidak valid."
-            exit 1
-        fi
-
-        if [[ "$DOMAIN" == *..* || "$DOMAIN" == *-*.* ]]; then
+        if [[ ! "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]]; then
             error "Format domain tidak valid."
             exit 1
         fi
@@ -286,7 +286,7 @@ get_installation_settings() {
         APP_URL="http://${DOMAIN}"
 
         echo
-        read -rp "Email untuk SSL Let's Encrypt: " EMAIL
+        read -rp "Email SSL Let's Encrypt: " EMAIL
 
         if [[ ! "$EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
             error "Format email tidak valid."
@@ -298,9 +298,9 @@ get_installation_settings() {
     info "URL aplikasi: $APP_URL"
 }
 
-# =========================================================
+# ============================================================
 # INSTALL PACKAGES
-# =========================================================
+# ============================================================
 
 install_service_packages() {
     info "Memasang Nginx, MariaDB, PHP 8.3, dan Certbot..."
@@ -327,12 +327,12 @@ install_service_packages() {
     success "Paket layanan terpasang."
 }
 
-# =========================================================
-# REPOSITORY
-# =========================================================
+# ============================================================
+# SOURCE CODE
+# ============================================================
 
 prepare_source() {
-    info "Menyiapkan source code Gradexa..."
+    info "Menyiapkan source code..."
 
     LOCAL_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -351,44 +351,38 @@ prepare_source() {
 
         CREATED_SOURCE=1
 
-        git -C "$SOURCE_ROOT" sparse-checkout set app database installer
+        git -C "$SOURCE_ROOT" sparse-checkout set \
+            app database install
 
         SOURCE_DIR="$SOURCE_ROOT"
     fi
 
-    if [[ ! -f "$SOURCE_DIR/app/index.php" ]]; then
-        error "File app/index.php tidak ditemukan."
-        exit 1
-    fi
+    for file in \
+        app/index.php \
+        app/.env.example \
+        database/schema.sql \
+        database/seed.sql; do
 
-    if [[ ! -f "$SOURCE_DIR/app/.env.example" ]]; then
-        error "File app/.env.example tidak ditemukan."
-        exit 1
-    fi
+        if [[ ! -f "$SOURCE_DIR/$file" ]]; then
+            error "File tidak ditemukan: $file"
+            exit 1
+        fi
+    done
 
-    if [[ ! -f "$SOURCE_DIR/database/schema.sql" ]]; then
-        error "File database/schema.sql tidak ditemukan."
-        exit 1
-    fi
-
-    if [[ ! -f "$SOURCE_DIR/database/seed.sql" ]]; then
-        error "File database/seed.sql tidak ditemukan."
-        exit 1
-    fi
-
-    success "Source code Gradexa siap."
+    success "Source code siap."
 }
 
-# =========================================================
+# ============================================================
 # DATABASE
-# =========================================================
+# ============================================================
 
 setup_database() {
-    info "Menyiapkan database..."
+    info "Menyiapkan MariaDB..."
 
     if mariadb -Nse \
         "SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME='${DB_NAME}';" \
         | grep -q .; then
+
         error "Database ${DB_NAME} sudah ada."
         exit 1
     fi
@@ -396,26 +390,34 @@ setup_database() {
     if mariadb -Nse \
         "SELECT User FROM mysql.user WHERE User='${DB_USER}' AND Host='localhost';" \
         | grep -q .; then
-        error "Database user ${DB_USER} sudah ada."
+
+        error "User database ${DB_USER} sudah ada."
         exit 1
     fi
 
     DB_PASSWORD=$(openssl rand -hex 32)
 
-    mariadb -e "CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    mariadb -e "
+        CREATE DATABASE \`${DB_NAME}\`
+        CHARACTER SET utf8mb4
+        COLLATE utf8mb4_unicode_ci;
+    "
+
     CREATED_DB=1
 
     mariadb -e "
         CREATE USER '${DB_USER}'@'localhost'
         IDENTIFIED BY '${DB_PASSWORD}';
+    "
 
+    CREATED_DB_USER=1
+
+    mariadb -e "
         GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.*
         TO '${DB_USER}'@'localhost';
 
         FLUSH PRIVILEGES;
     "
-
-    CREATED_DB_USER=1
 
     info "Mengimpor schema.sql..."
     mariadb "$DB_NAME" < "$SOURCE_DIR/database/schema.sql"
@@ -423,61 +425,15 @@ setup_database() {
     info "Mengimpor seed.sql..."
     mariadb "$DB_NAME" < "$SOURCE_DIR/database/seed.sql"
 
-    success "Database berhasil disiapkan."
+    success "Database berhasil dibuat dan diimpor."
 }
 
-# =========================================================
-# ENVIRONMENT
-# =========================================================
-
-escape_sed() {
-    printf '%s' "$1" | sed 's/[\\&|]/\\&/g'
-}
-
-set_env_value() {
-    local key="$1"
-    local value="$2"
-    local file="$3"
-
-    local escaped
-    escaped=$(escape_sed "$value")
-
-    if ! grep -q "^${key}=" "$file"; then
-        error "Variabel ${key} tidak ditemukan dalam .env."
-        return 1
-    fi
-
-    sed -i "s|^${key}=.*|${key}=${escaped}|" "$file"
-}
-
-setup_environment() {
-    info "Mengatur file .env..."
-
-    cp "$WEB_ROOT/.env.example" "$WEB_ROOT/.env"
-
-    set_env_value "APP_NAME" "Gradexa" "$WEB_ROOT/.env"
-    set_env_value "APP_ENV" "production" "$WEB_ROOT/.env"
-    set_env_value "APP_DEBUG" "false" "$WEB_ROOT/.env"
-    set_env_value "APP_URL" "$APP_URL" "$WEB_ROOT/.env"
-
-    set_env_value "DB_HOST" "localhost" "$WEB_ROOT/.env"
-    set_env_value "DB_PORT" "3306" "$WEB_ROOT/.env"
-    set_env_value "DB_DATABASE" "$DB_NAME" "$WEB_ROOT/.env"
-    set_env_value "DB_USERNAME" "$DB_USER" "$WEB_ROOT/.env"
-    set_env_value "DB_PASSWORD" "$DB_PASSWORD" "$WEB_ROOT/.env"
-
-    chown root:www-data "$WEB_ROOT/.env"
-    chmod 640 "$WEB_ROOT/.env"
-
-    success "File .env berhasil dikonfigurasi."
-}
-
-# =========================================================
-# WEB ROOT
-# =========================================================
+# ============================================================
+# APPLICATION DEPLOYMENT
+# ============================================================
 
 deploy_application() {
-    info "Menyalin file aplikasi..."
+    info "Menyalin aplikasi..."
 
     mkdir -p "$WEB_ROOT"
     CREATED_WEBROOT=1
@@ -489,132 +445,172 @@ deploy_application() {
     find "$WEB_ROOT" -type d -exec chmod 755 {} \;
     find "$WEB_ROOT" -type f -exec chmod 644 {} \;
 
-    chmod 640 "$WEB_ROOT/.env"
-
     success "Aplikasi berhasil disalin."
 }
 
-# =========================================================
-# ADMIN ACCOUNT
-# =========================================================
+# ============================================================
+# ENVIRONMENT
+# ============================================================
+
+escape_sed() {
+    printf '%s' "$1" | sed 's/[\\&|]/\\&/g'
+}
+
+set_env_value() {
+    local key="$1"
+    local value="$2"
+    local file="$3"
+    local escaped
+
+    escaped=$(escape_sed "$value")
+
+    if ! grep -q "^${key}=" "$file"; then
+        error "Variabel ${key} tidak ditemukan."
+        return 1
+    fi
+
+    sed -i "s|^${key}=.*|${key}=${escaped}|" "$file"
+}
+
+setup_environment() {
+    info "Mengatur environment aplikasi..."
+
+    cp "$WEB_ROOT/.env.example" "$WEB_ROOT/.env"
+
+    set_env_value APP_NAME "Gradexa" "$WEB_ROOT/.env"
+    set_env_value APP_ENV "production" "$WEB_ROOT/.env"
+    set_env_value APP_DEBUG "false" "$WEB_ROOT/.env"
+    set_env_value APP_URL "$APP_URL" "$WEB_ROOT/.env"
+
+    set_env_value DB_HOST "localhost" "$WEB_ROOT/.env"
+    set_env_value DB_PORT "3306" "$WEB_ROOT/.env"
+    set_env_value DB_DATABASE "$DB_NAME" "$WEB_ROOT/.env"
+    set_env_value DB_USERNAME "$DB_USER" "$WEB_ROOT/.env"
+    set_env_value DB_PASSWORD "$DB_PASSWORD" "$WEB_ROOT/.env"
+
+    chown root:www-data "$WEB_ROOT/.env"
+    chmod 640 "$WEB_ROOT/.env"
+
+    success "Environment berhasil dikonfigurasi."
+}
+
+# ============================================================
+# ADMINISTRATOR
+# ============================================================
 
 setup_admin() {
-    local admin_username
-    local admin_name
-    local admin_password
-    local admin_hash
-    local sql_file
+    local username name password confirm hash sql_file
 
     echo
     echo "=========================================="
-    echo "         ADMINISTRATOR SETUP"
+    echo "        ADMINISTRATOR SETUP"
     echo "=========================================="
 
-    read -rp "Username administrator: " admin_username
-    read -rp "Nama administrator: " admin_name
+    read -rp "Username administrator: " username
+    read -rp "Nama administrator: " name
 
-    if [[ ! "$admin_username" =~ ^[a-zA-Z0-9_.-]{3,50}$ ]]; then
+    if [[ ! "$username" =~ ^[a-zA-Z0-9_.-]{3,50}$ ]]; then
         error "Username harus 3-50 karakter."
         exit 1
     fi
 
-    if [[ -z "$admin_name" || ${#admin_name} -gt 100 ]]; then
+    if [[ -z "$name" || ${#name} -gt 100 ]]; then
         error "Nama administrator tidak valid."
         exit 1
     fi
 
     while true; do
-        read -rsp "Password administrator (minimal 12 karakter): " admin_password
+        read -rsp "Password administrator (minimal 12 karakter): " password
         echo
 
-        if (( ${#admin_password} < 12 )); then
+        if (( ${#password} < 12 )); then
             warning "Password minimal 12 karakter."
             continue
         fi
 
-        read -rsp "Ulangi password: " admin_password_confirm
+        read -rsp "Ulangi password: " confirm
         echo
 
-        if [[ "$admin_password" == "$admin_password_confirm" ]]; then
+        if [[ "$password" == "$confirm" ]]; then
             break
         fi
 
         warning "Password tidak sama."
     done
 
-    admin_hash=$(ADMIN_PASSWORD="$admin_password" php -r '
+    hash=$(ADMIN_PASSWORD="$password" php -r '
         echo password_hash(getenv("ADMIN_PASSWORD"), PASSWORD_DEFAULT);
     ')
 
-    unset admin_password admin_password_confirm
+    unset password confirm
 
-    if [[ -z "$admin_hash" ]]; then
+    if [[ -z "$hash" ]]; then
         error "Gagal membuat password hash."
         exit 1
     fi
 
-    # Escape SQL string
-    admin_username=${admin_username//\\/\\\\}
-    admin_username=${admin_username//\'/\'\'}
+    # Escape string untuk SQL
+    username=${username//\\/\\\\}
+    username=${username//\'/\'\'}
 
-    admin_name=${admin_name//\\/\\\\}
-    admin_name=${admin_name//\'/\'\'}
+    name=${name//\\/\\\\}
+    name=${name//\'/\'\'}
 
     sql_file=$(mktemp)
-
     chmod 600 "$sql_file"
 
     cat > "$sql_file" <<SQL
 INSERT INTO admin_users
 (username, password, nama, role, is_active)
 VALUES
-('${admin_username}', '${admin_hash}', '${admin_name}', 'admin', 1);
+('${username}', '${hash}', '${name}', 'admin', 1);
 SQL
 
-    mariadb "$DB_NAME" < "$sql_file"
+    if ! mariadb "$DB_NAME" < "$sql_file"; then
+        rm -f "$sql_file"
+        error "Gagal membuat administrator."
+        exit 1
+    fi
 
     rm -f "$sql_file"
 
     success "Administrator berhasil dibuat."
 }
 
-# =========================================================
-# NGINX
-# =========================================================
+# ============================================================
+# NGINX DEFAULT SITE
+# ============================================================
 
 prepare_nginx_default() {
-    local enabled_dir="/etc/nginx/sites-enabled"
-    local item
+    local default_site="/etc/nginx/sites-enabled/default"
 
-    mkdir -p "$enabled_dir"
+    if [[ -e "$default_site" || -L "$default_site" ]]; then
+        cp -a "$default_site" "$DEFAULT_SITE_BACKUP"
+        rm -f "$default_site"
+        DEFAULT_SITE_DISABLED=1
+    fi
 
     shopt -s nullglob
 
-    for item in "$enabled_dir"/*; do
-        if [[ "$(basename "$item")" == "default" ]]; then
-            DEFAULT_SITE_BACKUP="/etc/nginx/sites-enabled/default.gradexa-backup"
+    local item
 
-            if [[ -e "$DEFAULT_SITE_BACKUP" ]]; then
-                error "Backup konfigurasi default Nginx sudah ada."
-                exit 1
-            fi
-
-            mv "$item" "$DEFAULT_SITE_BACKUP"
-            DEFAULT_SITE_DISABLED=1
-        else
-            error "Ada konfigurasi Nginx lain: $item"
-            error "Gunakan VPS kosong untuk instalasi ini."
-            exit 1
-        fi
+    for item in /etc/nginx/sites-enabled/*; do
+        error "Konfigurasi Nginx lain ditemukan: $item"
+        error "Installer membutuhkan VPS tanpa website lain."
+        exit 1
     done
 
     shopt -u nullglob
 }
 
+# ============================================================
+# NGINX CONFIGURATION
+# ============================================================
+
 configure_nginx() {
     local server_name
 
-    info "Mengatur Nginx..."
+    info "Mengatur konfigurasi Nginx..."
 
     if [[ -n "$DOMAIN" ]]; then
         server_name="$DOMAIN"
@@ -669,14 +665,6 @@ server {
         deny all;
     }
 
-    location = /403.html {
-        internal;
-    }
-
-    location = /404.html {
-        internal;
-    }
-
     error_page 403 /403.html;
     error_page 404 /404.html;
 }
@@ -702,33 +690,30 @@ PHPINI
     success "Nginx berhasil dikonfigurasi."
 }
 
-# =========================================================
+# ============================================================
 # SSL
-# =========================================================
+# ============================================================
 
 configure_ssl() {
     if [[ -z "$DOMAIN" ]]; then
-        warning "SSL dilewati karena menggunakan IP address."
+        warning "SSL dilewati karena menggunakan IP."
         return 0
     fi
 
     info "Memeriksa DNS domain..."
 
-    local resolved_ip
+    local resolved_ip public_ip
 
     resolved_ip=$(getent ahostsv4 "$DOMAIN" | awk 'NR==1 {print $1}' || true)
+    public_ip=$(get_public_ip)
 
     if [[ -z "$resolved_ip" ]]; then
-        warning "Domain belum dapat di-resolve. SSL dilewati."
+        warning "DNS domain belum dapat di-resolve."
         return 0
     fi
 
-    local public_ip
-    public_ip=$(get_public_ip)
-
     if [[ -n "$public_ip" && "$resolved_ip" != "$public_ip" ]]; then
-        warning "DNS domain belum mengarah ke IP VPS."
-        warning "SSL dilewati. Kamu dapat menjalankan Certbot setelah DNS benar."
+        warning "DNS belum mengarah ke IP VPS."
         return 0
     fi
 
@@ -743,17 +728,17 @@ configure_ssl() {
 
         APP_URL="https://${DOMAIN}"
 
-        set_env_value "APP_URL" "$APP_URL" "$WEB_ROOT/.env"
+        set_env_value APP_URL "$APP_URL" "$WEB_ROOT/.env"
 
         success "SSL berhasil dipasang."
     else
-        warning "SSL gagal dipasang. Website tetap tersedia melalui HTTP."
+        warning "SSL gagal. Website tetap menggunakan HTTP."
     fi
 }
 
-# =========================================================
+# ============================================================
 # BACKUP DIRECTORY
-# =========================================================
+# ============================================================
 
 setup_backup_directory() {
     mkdir -p "$BACKUP_ROOT"
@@ -764,9 +749,9 @@ setup_backup_directory() {
     success "Direktori backup dibuat."
 }
 
-# =========================================================
+# ============================================================
 # FINAL CHECK
-# =========================================================
+# ============================================================
 
 final_check() {
     info "Memeriksa layanan..."
@@ -786,30 +771,30 @@ final_check() {
         exit 1
     }
 
-    if [[ ! -f "$WEB_ROOT/index.php" ]]; then
+    test -f "$WEB_ROOT/index.php" || {
         error "index.php tidak ditemukan."
         exit 1
-    fi
+    }
 
-    if [[ ! -f "$WEB_ROOT/.env" ]]; then
+    test -f "$WEB_ROOT/.env" || {
         error ".env tidak ditemukan."
         exit 1
-    fi
+    }
 
-    success "Semua pemeriksaan dasar berhasil."
+    success "Pemeriksaan dasar berhasil."
 }
 
-# =========================================================
-# INSTALLATION SUMMARY
-# =========================================================
+# ============================================================
+# SUMMARY
+# ============================================================
 
 show_summary() {
     echo
     echo "=========================================="
-    echo "       GRADEXA INSTALLATION COMPLETE"
+    echo "      GRADEXA INSTALLATION COMPLETE"
     echo "=========================================="
-
     echo
+
     echo "Website       : $APP_URL"
     echo "Admin Login   : $APP_URL/admin/login.php"
     echo "Web Root      : $WEB_ROOT"
@@ -823,21 +808,20 @@ show_summary() {
 
     echo
     warning "Simpan password database di tempat aman."
-    warning "Jangan bagikan file .env kepada siapa pun."
+    warning "Jangan membagikan file .env."
 
     echo
-    success "Gradexa berhasil diinstal!"
-    echo
+    success "Gradexa berhasil diinstal."
 }
 
-# =========================================================
+# ============================================================
 # MAIN
-# =========================================================
+# ============================================================
 
 main() {
     echo
     echo "=========================================="
-    echo "        GRADEXA INSTALLER v1.0.0"
+    echo "         GRADEXA INSTALLER v1.1.0"
     echo "=========================================="
     echo
 
