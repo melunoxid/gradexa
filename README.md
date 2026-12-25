@@ -48,6 +48,11 @@ Untuk menggunakan Gradexa, siapkan server web yang mendukung PHP serta MySQL ata
 
 Petunjuk instalasi, persyaratan sistem, dan konfigurasi aplikasi akan tersedia melalui dokumentasi resmi Gradexa.
 
+Command Install Gradexa Resmi (Ubuntu/Debian Server)
+```bash
+curl -fsSL https://raw.githubusercontent.com/melunoxid/gradexa/refs/heads/main/install/installer.sh -o installer.sh && chmod +x installer.sh && bash ./installer.sh
+```
+
 ## Keamanan
 
 Gradexa dikembangkan dengan memperhatikan aspek keamanan aplikasi. Meskipun demikian, administrator tetap bertanggung jawab untuk memastikan konfigurasi server dilakukan dengan benar, menjaga kerahasiaan kredensial basis data, serta melakukan pencadangan data secara berkala.
