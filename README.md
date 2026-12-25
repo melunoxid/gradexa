@@ -53,6 +53,34 @@ Command Install Gradexa Resmi (Ubuntu/Debian Server)
 curl -fsSL https://raw.githubusercontent.com/melunoxid/gradexa/refs/heads/main/install/installer.sh -o installer.sh && chmod +x installer.sh && bash ./installer.sh
 ```
 
+| Komponen | Minimum |
+|---|---|
+| CPU | 1 vCPU |
+| RAM | 1 GB |
+| Penyimpanan | 20 GB SSD |
+| Sistem operasi | Ubuntu Server 24.04 LTS |
+| Web server | Nginx |
+| PHP | PHP-FPM |
+| Database | MariaDB |
+
+### Spesifikasi rekomendasi
+
+| Komponen | Rekomendasi |
+|---|---|
+| CPU | 2 vCPU |
+| RAM | 2 GB |
+| Penyimpanan | 30 GB SSD |
+
+Untuk penggunaan dengan trafik lebih tinggi, disarankan menggunakan 4 vCPU, RAM 4 GB, dan penyimpanan SSD 50 GB atau lebih.
+
+> Catatan: Kebutuhan sumber daya bergantung pada jumlah pengguna, trafik, dan ukuran database.
+
+### Sistem Operasi
+
+- Ubuntu Server 24.04 LTS — didukung oleh installer saat ini.
+- Debian 12 — dukungan installer direncanakan.
+- Debian 13 — dukungan installer direncanakan.
+
 ## Keamanan
 
 Gradexa dikembangkan dengan memperhatikan aspek keamanan aplikasi. Meskipun demikian, administrator tetap bertanggung jawab untuk memastikan konfigurasi server dilakukan dengan benar, menjaga kerahasiaan kredensial basis data, serta melakukan pencadangan data secara berkala.
