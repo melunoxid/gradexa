@@ -1,0 +1,25 @@
+DirectoryIndex index.php
+Options -Indexes
+
+# ❌ Custom Error Pages
+ErrorDocument 403 /403.html
+ErrorDocument 404 /404.html
+
+# 🛡️ Aktifkan Rewrite Engine
+RewriteEngine On
+
+# Kalau file/folder asli ada, jangan diubah
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Ambil angka NISN dari URL
+RewriteRule ^([0-9]+)$ index.php?nisn=$1 [L]
+RewriteRule ^home$ index.php [L]
+
+<IfModule mod_rewrite.c>
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ $1.php [L]
+</IfModule>
+
+php_value date.timezone Asia/Jakarta
