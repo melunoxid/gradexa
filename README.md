@@ -2,7 +2,7 @@
   <a href="https://gradexa.my.id">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-      <img alt="Gradexa" src="app/assets/photo/logo.png" height="288">
+      <img alt="Gradexa" src="app/assets/photo/logo.png" height="200">
     </picture>
   </a>
 </p>
