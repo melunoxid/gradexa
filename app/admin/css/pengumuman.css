@@ -1,0 +1,501 @@
+
+body {
+    min-height: 100vh;
+    background: url("<?= htmlspecialchars($bgFile, ENT_QUOTES, "UTF-8") ?>") center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.result-box{
+margin-top:20px;
+text-align:left;
+}
+
+.status-box{
+margin-top:15px;
+padding:12px;
+border-radius:6px;
+font-weight:bold;
+}
+
+.lulus{
+background:#baf5ba;
+color:#000;
+}
+
+.gagal{
+background:#ffb0b0;
+color:#000;
+}
+
+.lock-box{
+text-align:center;
+margin-top:40px;
+}
+
+.lock-box img{
+width:120px;
+margin-bottom:15px;
+}
+
+.lock-text{
+font-size:18px;
+font-weight:bold;
+}
+
+.countdown{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-top:20px;
+flex-wrap:wrap;
+}
+
+.cd-box{
+background:rgba(255,255,255,0.1);
+padding:15px;
+border-radius:10px;
+min-width:70px;
+backdrop-filter:blur(5px);
+}
+
+.cd-box div{
+font-size:24px;
+font-weight:bold;
+}
+
+.cd-box span{
+font-size:12px;
+opacity:0.8;
+}
+    
+.g-recaptcha {
+ display: flex;
+ justify-content: center;
+}
+
+@media (max-width: 480px) {
+    .g-recaptcha {
+        transform: scale(0.85);
+        transform-origin: center;
+    }
+}
+
+.maskot-video{
+width:180px;
+border-radius:15px;
+margin-bottom:15px;
+object-fit:cover;
+pointer-events:none;
+}
+
+.info-lulus{
+margin-top:10px;
+font-size:14px;
+color:#666;
+text-align:center;
+font-style:italic;
+}
+
+:root {
+    --gx-navy: #111735;
+    --gx-indigo: #343b82;
+    --gx-blue: #168fe5;
+    --gx-white: #ffffff;
+}
+
+html {
+    min-height: 100%;
+    background: url("<?= htmlspecialchars($bgFile, ENT_QUOTES, "UTF-8") ?>") center/cover no-repeat;
+}
+
+body {
+    background: url("<?= htmlspecialchars($bgFile, ENT_QUOTES, "UTF-8") ?>") center/cover no-repeat;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 34px !important;
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body * {
+    box-sizing: border-box;
+}
+
+.overlay {
+    display: none !important;
+}
+
+.split-layout {
+    width: min(1120px, 100%);
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, .38);
+}
+
+/* Panel kiri */
+.hero-panel {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 650px;
+    display: flex;
+    overflow: hidden;
+    color: #fff;
+    /* Wallpaper khusus panel kiri dari .env SCH_PICTURE.
+       BG_FILE tetap digunakan untuk wallpaper utama halaman. */
+    background-color: #414b91;
+    background-image:
+        linear-gradient(180deg, rgba(89, 108, 190, .58), rgba(44, 48, 127, .88)),
+        url("<?= htmlspecialchars($schPicture, ENT_QUOTES, "UTF-8") ?>"),
+        linear-gradient(145deg, #8299d6 0%, #5555a0 48%, #30366f 100%);
+    background-position: center, center, center;
+    background-size: cover, cover, cover;
+    background-repeat: no-repeat;
+}
+
+.hero-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(120deg, rgba(255,255,255,.12), transparent 42%);
+    pointer-events: none;
+}
+
+.hero-content {
+    width: 100%;
+    min-height: 650px;
+    padding: 48px 42px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: rgba(255,255,255,.96);
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: .2px;
+    text-transform: uppercase;
+}
+
+.hero-icon {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 16px;
+    background: rgba(255,255,255,.17);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    font-size: 35px;
+    line-height: 1;
+}
+
+.hero-copy {
+    margin: 34px 0 auto;
+    padding: 28px 0 20px;
+}
+
+.hero-copy h2 {
+    margin: 0 0 22px;
+    color: #fff;
+    font-size: clamp(42px, 5vw, 62px);
+    line-height: .99;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.hero-copy p {
+    max-width: 440px;
+    margin: 0;
+    color: rgba(255,255,255,.88);
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.hero-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.hero-progress {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.hero-progress span {
+    width: 25px;
+    height: 5px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.24);
+}
+
+.hero-progress span.active {
+    width: 34px;
+    background: #fff;
+}
+
+.hero-tags {
+    display: flex;
+    gap: 12px;
+}
+
+.hero-tags span {
+    padding: 9px 15px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 11px;
+    color: rgba(255,255,255,.94);
+    background: rgba(255,255,255,.12);
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+}
+
+/* Panel kanan — mempertahankan form dan elemen PHP yang sudah ada */
+.announcement-panel.container {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    min-height: 650px;
+    margin: 0 !important;
+    padding: 42px 48px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #171717;
+    box-shadow: none !important;
+}
+
+.announcement-panel .logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    margin: 0 0 22px;
+}
+
+.announcement-panel .logo {
+    width: auto;
+    max-width: 92px;
+    max-height: 82px;
+    object-fit: contain;
+}
+
+.announcement-panel h1 {
+    margin: 0 0 20px;
+    color: #111 !important;
+    font-size: clamp(25px, 2.7vw, 32px);
+    line-height: 1.25;
+    font-weight: 800;
+    text-align: center;
+}
+
+.announcement-panel .subtitle {
+    margin: 0 0 26px;
+    color: #555 !important;
+    font-size: 15px;
+    line-height: 1.55;
+    text-align: left;
+}
+
+.announcement-panel form {
+    width: 100%;
+    margin: 0;
+}
+
+.announcement-panel label {
+    display: block;
+    margin: 0 0 8px;
+    color: #222 !important;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.announcement-panel input[type="text"] {
+    width: 100%;
+    min-height: 46px;
+    margin: 0 0 20px;
+    padding: 12px 14px;
+    border: 1px solid #d2d2d8 !important;
+    border-radius: 9px !important;
+    outline: none;
+    background: #f5f5f7 !important;
+    color: #171717 !important;
+    font-size: 14px;
+    box-shadow: none !important;
+}
+
+.announcement-panel input[type="text"]:focus {
+    border-color: #168fe5 !important;
+    box-shadow: 0 0 0 3px rgba(22,143,229,.13) !important;
+}
+
+.announcement-panel button[type="submit"] {
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 20px;
+    padding: 13px 18px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(100deg, #219cf4, #0879ce) !important;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: filter .2s ease, transform .2s ease;
+}
+
+.announcement-panel button[type="submit"]:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.announcement-panel .pdf-link {
+    display: block;
+    align-self: flex-end;
+    margin-top: 0;
+    color: #168fe5 !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.announcement-panel .result-box {
+    margin-top: 20px;
+    color: #222;
+}
+
+.announcement-panel .status-box {
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.announcement-panel .lock-box {
+    margin-top: 20px;
+    color: #222;
+}
+
+.announcement-panel .lock-text {
+    color: #222;
+}
+
+.announcement-panel .cd-box {
+    border: 1px solid #e5e7ef;
+    background: #f3f5fb;
+    color: #20264c;
+    backdrop-filter: none;
+}
+
+.announcement-panel .info-lulus {
+    color: #666;
+}
+
+.announcement-panel .g-recaptcha {
+    margin: 0 0 18px;
+}
+
+/* Tablet dan ponsel */
+@media (max-width: 800px) {
+    body {
+        padding: 20px !important;
+        align-items: flex-start !important;
+    }
+
+    .split-layout {
+        width: min(560px, 100%);
+        grid-template-columns: 1fr;
+        border-radius: 22px;
+    }
+
+    .hero-panel,
+    .hero-content {
+        min-height: 340px;
+    }
+
+    .hero-content {
+        padding: 28px;
+    }
+
+    .hero-copy {
+        margin: 20px 0 auto;
+        padding: 22px 0;
+    }
+
+    .hero-copy h2 {
+        font-size: clamp(38px, 9vw, 52px);
+    }
+
+    .hero-copy p {
+        font-size: 14px;
+    }
+
+    .announcement-panel.container {
+        min-height: 0;
+        padding: 32px 28px !important;
+    }
+}
+
+@media (max-width: 420px) {
+    body {
+        padding: 12px !important;
+    }
+
+    .split-layout {
+        border-radius: 18px;
+    }
+
+    .hero-panel,
+    .hero-content {
+        min-height: 310px;
+    }
+
+    .hero-content {
+        padding: 24px 22px;
+    }
+
+    .hero-brand {
+        font-size: 12px;
+    }
+
+    .hero-icon {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+
+    .announcement-panel.container {
+        padding: 28px 20px !important;
+    }
+
+    .announcement-panel .logo {
+        max-width: 76px;
+        max-height: 68px;
+    }
+
+    .announcement-panel h1 {
+        font-size: 24px;
+    }
+}

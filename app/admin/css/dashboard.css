@@ -1,0 +1,256 @@
+/* =========================================================
+   GRADEXA ADMINISTRATION
+   Global layout, dashboard components and shared elements
+   ========================================================= */
+
+:root {
+    --gx-navy: #17365d;
+    --gx-navy-deep: #122b4a;
+    --gx-blue: #245b91;
+    --gx-blue-hover: #1c4b79;
+    --gx-blue-soft: #edf3f9;
+    --gx-text: #263445;
+    --gx-muted: #687789;
+    --gx-border: #dce3eb;
+    --gx-page: #f3f5f8;
+    --gx-surface: #ffffff;
+    --gx-success: #247447;
+    --gx-success-bg: #edf7f0;
+    --gx-danger: #a83d3d;
+    --gx-danger-bg: #fbefef;
+    --gx-warning: #8a641b;
+    --gx-warning-bg: #fbf6e9;
+    --gx-radius: 7px;
+    --gx-shadow: 0 2px 8px rgba(25, 45, 70, .045);
+}
+
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+html { min-height: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--gx-page);
+    color: var(--gx-text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 30px;
+}
+
+.content h1,
+.content h2,
+.content h3 {
+    color: var(--gx-navy-deep);
+}
+
+.content h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    line-height: 1.3;
+    font-weight: 650;
+}
+
+.content > p {
+    color: var(--gx-muted);
+}
+
+a { color: var(--gx-blue); }
+
+button, input, select, textarea { font: inherit; }
+
+button, .btn, .btn-action, .back-link {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(36, 91, 145, .2);
+    outline-offset: 2px;
+}
+
+input, select, textarea {
+    color: var(--gx-text);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    border: 1px solid #cbd5df;
+    border-radius: 5px;
+    background: #fff;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: var(--gx-blue);
+    outline: 2px solid rgba(36, 91, 145, .10);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--gx-border);
+}
+
+/* Dashboard summary cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.card {
+    min-width: 0;
+    padding: 19px 20px;
+    border: 1px solid var(--gx-border);
+    border-left: 4px solid var(--gx-blue);
+    border-radius: var(--gx-radius);
+    background: var(--gx-surface);
+    color: var(--gx-text);
+    box-shadow: var(--gx-shadow);
+}
+
+.card-title {
+    margin-bottom: 7px;
+    color: var(--gx-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card-value {
+    color: var(--gx-navy-deep);
+    font-size: 29px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.card.green { border-left-color: #39845a; background: #fff; color: var(--gx-text); }
+.card.red { border-left-color: #b84b4b; background: #fff; color: var(--gx-text); }
+.card.yellow { border-left-color: #b58a36; background: #fff; color: var(--gx-text); }
+.card.blue { border-left-color: var(--gx-blue); background: #fff; color: var(--gx-text); }
+
+/* Announcement and information panels */
+.pengumuman-box,
+.card-box,
+.table-container,
+.import-box,
+.form-card,
+.info-card,
+.profile-box,
+.system-status-box {
+    border: 1px solid var(--gx-border);
+    border-radius: var(--gx-radius);
+    background: var(--gx-surface);
+    box-shadow: var(--gx-shadow);
+}
+
+.pengumuman-box {
+    margin-top: 18px;
+    padding: 20px;
+}
+
+.pengumuman-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: var(--gx-navy-deep);
+    font-weight: 650;
+}
+
+.pengumuman-header button {
+    padding: 7px 12px;
+    border: 1px solid var(--gx-blue);
+    border-radius: 5px;
+    background: var(--gx-blue);
+    color: #fff;
+    cursor: pointer;
+}
+
+.pengumuman-header button:hover { background: var(--gx-blue-hover); }
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid #cfe5d5;
+    border-radius: 4px;
+    background: var(--gx-success-bg);
+    color: var(--gx-success);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.pengumuman-content h3 { margin: 5px 0 8px; font-size: 16px; }
+.pengumuman-content p { color: var(--gx-muted); line-height: 1.65; }
+
+/* Legacy welcome panel: restrained institutional appearance */
+.welcome-box {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 18px;
+    padding: 22px 24px;
+    border: 1px solid #d5e0eb;
+    border-left: 4px solid var(--gx-blue);
+    border-radius: var(--gx-radius);
+    background: #fff;
+    color: var(--gx-text);
+    box-shadow: var(--gx-shadow);
+}
+.welcome-box::before, .welcome-box::after { display: none; }
+.welcome-box h2 { margin: 0; color: var(--gx-navy-deep); font-size: 21px; font-weight: 650; }
+.welcome-box p { margin: 7px 0 0; color: var(--gx-muted); font-size: 13px; opacity: 1; }
+
+/* Alerts shared by admin pages */
+.alert, .notice {
+    padding: 11px 13px;
+    border: 1px solid var(--gx-border);
+    border-radius: 5px;
+    font-size: 13px;
+}
+.alert.success, .notice.success {
+    border-color: #cfe5d5;
+    background: var(--gx-success-bg);
+    color: var(--gx-success);
+}
+.alert.error, .notice.error {
+    border-color: #efd0d0;
+    background: var(--gx-danger-bg);
+    color: var(--gx-danger);
+}
+.alert.warning {
+    border-color: #eadcb8;
+    background: var(--gx-warning-bg);
+    color: var(--gx-warning);
+}
+
+/* Responsive content area */
+@media (max-width: 900px) {
+    .content { padding: 22px 20px; }
+}
+@media (max-width: 600px) {
+    .content { padding: 17px 14px; }
+    .content h1 { font-size: 22px; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card { padding: 14px; }
+    .card-value { font-size: 24px; }
+}

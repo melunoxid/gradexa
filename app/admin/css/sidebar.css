@@ -1,0 +1,130 @@
+/* =========================================================
+   GRADEXA ADMINISTRATION - Sidebar navigation
+   ========================================================= */
+
+.sidebar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex: 0 0 248px;
+    flex-direction: column;
+    width: 248px;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--gx-navy-deep, #122b4a);
+    color: #fff;
+    box-shadow: 2px 0 8px rgba(18, 43, 74, .08);
+}
+
+.logo {
+    position: relative;
+    padding: 23px 16px 19px;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+    text-align: center;
+}
+
+.logo-gradexa {
+    display: inline-block;
+    width: 54px;
+    max-width: 100%;
+    margin: 0 5px 10px;
+    object-fit: contain;
+}
+
+.logo-smp {
+    display: inline-block;
+    width: 64px;
+    max-width: 100%;
+    margin: 0 5px 10px;
+    object-fit: contain;
+}
+
+.logo-text {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .8px;
+    line-height: 1.55;
+    text-transform: uppercase;
+}
+
+.menu {
+    flex: 1;
+    padding: 16px 11px;
+}
+
+.menu a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 2px 0;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: #d8e2ed;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    background: rgba(255,255,255,.08);
+    color: #fff;
+}
+
+.menu .active {
+    border-color: rgba(255,255,255,.12);
+    background: #244b73;
+    color: #fff;
+    font-weight: 650;
+}
+
+.menu .active::after { display: none; }
+
+.menu hr {
+    height: 0;
+    margin: 13px 5px;
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,.15);
+    background: none;
+}
+
+.menu .logout {
+    margin-top: 8px;
+    border-color: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04);
+    color: #f0caca;
+}
+.menu .logout:hover {
+    border-color: rgba(255,255,255,.2);
+    background: #8e343b;
+    color: #fff;
+}
+
+@media (max-width: 760px) {
+    .container { display: block; }
+    .sidebar {
+        width: 100%;
+        min-height: 0;
+        box-shadow: 0 2px 8px rgba(18,43,74,.08);
+    }
+    .logo { padding: 12px 14px; }
+    .logo-gradexa, .logo-smp { width: 38px; margin: 0 5px 5px; vertical-align: middle; }
+    .logo-text { font-size: 10px; }
+    .menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 9px 10px;
+    }
+    .menu a {
+        flex: 0 0 auto;
+        min-height: 35px;
+        margin: 0;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .menu hr { display: none; }
+}

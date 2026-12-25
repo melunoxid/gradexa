@@ -1,0 +1,77 @@
+/* Gradexa administrator sign-in */
+* { box-sizing: border-box; }
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    height: auto;
+    margin: 0;
+    padding: 24px 14px;
+    background: #f3f5f8;
+    color: #263445;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.login-box {
+    width: min(100%, 390px);
+    padding: 30px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(25,45,70,.07);
+}
+
+.login-box h2 {
+    margin: 0 0 22px;
+    color: #17365d;
+    font-size: 22px;
+    font-weight: 650;
+    text-align: center;
+}
+
+.login-box input {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 13px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5df;
+    border-radius: 5px;
+    background: #fff;
+    color: #263445;
+    font-size: 14px;
+}
+.login-box input:focus {
+    border-color: #245b91;
+    outline: 2px solid rgba(36,91,145,.12);
+}
+
+.login-box button {
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 14px;
+    border: 1px solid #245b91;
+    border-radius: 5px;
+    background: #245b91;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.login-box button:hover { background: #1c4b79; }
+
+.footer-text {
+    margin-top: 16px;
+    color: #738194;
+    font-size: 12px;
+    text-align: center;
+}
+
+.logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.logo img { max-width: 84px; height: auto; object-fit: contain; }
