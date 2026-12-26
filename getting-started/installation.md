@@ -42,16 +42,16 @@ Sebelum memulai, pastikan hosting kamu menyediakan:
 
 ## 2. Download Gradexa
 
-1. Buka halaman download resmi Gradexa.
-2. Cari paket **Gradexa Hosting Edition**.
-3. Klik Download.
+1. Buka halaman [Download resmi Gradexa.](https://github.com/melunoxid/gradexa/releases)
+2. Cari versi yang terbaru.
+3. Klik Nama ZIP. (Jangan yang "Source Code (zip)")
 4. Simpan file ZIP di komputer.
 
 Pastikan kamu mengunduh paket resmi Gradexa dan bukan source code repository.
 
 ## 3. Upload ZIP ke Hosting
 
-1. Login ke cPanel hosting.
+1. Login ke cPanel hosting anda.
 2. Buka **File Manager**.
 3. Masuk ke direktori website.
 
