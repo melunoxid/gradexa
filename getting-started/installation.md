@@ -11,6 +11,8 @@ Halaman ini akan menjadi panduan instalasi resmi Gradexa.
 
 ## Panduan instalasi
 
-Instruksi perintah dan konfigurasi akan ditambahkan setelah alur installer Gradexa difinalisasi.
+Command Install Gradexa Resmi (Ubuntu/Debian Server)
+```bash
+curl -fsSL https://raw.githubusercontent.com/melunoxid/gradexa/refs/heads/main/install/installer.sh -o installer.sh && chmod +x installer.sh && bash ./installer.sh
+```
 
-> **Penting:** Jangan menjalankan perintah instalasi dari sumber yang tidak dipercaya.
