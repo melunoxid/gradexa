@@ -39,9 +39,7 @@ Gradexa dikembangkan menggunakan teknologi berikut:
 
 Panduan penggunaan, instalasi, konfigurasi, dan informasi lainnya tersedia melalui situs dokumentasi resmi Gradexa.
 
-- [Dokumentasi Gradexa](https://docs.gradexa.web.id)
-- [Situs Resmi Gradexa](https://gradexa.web.id)
-
+- [Dokumentasi Gradexa](https://melunoxid.github.io/gradexa)
 ## Memulai
 
 Untuk menggunakan Gradexa, siapkan server web yang mendukung PHP serta MySQL atau MariaDB.
