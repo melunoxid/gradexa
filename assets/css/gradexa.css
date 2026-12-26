@@ -1,0 +1,148 @@
+:root {
+  --gradexa-primary: #3949ab;
+  --gradexa-primary-dark: #283593;
+  --gradexa-accent: #448aff;
+  --gradexa-text: #182033;
+  --gradexa-muted: #667085;
+  --gradexa-border: #e7eaf1;
+  --gradexa-surface: #ffffff;
+}
+
+body {
+  color: var(--gradexa-text);
+}
+
+:root {
+  --theme-color: var(--gradexa-primary);
+}
+
+.markdown-section {
+  max-width: 900px;
+  padding-bottom: 4rem;
+}
+
+.markdown-section h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.markdown-section h2 {
+  margin-top: 2.5rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.markdown-section a {
+  color: var(--gradexa-primary);
+}
+
+.markdown-section blockquote {
+  border-left-color: var(--gradexa-accent);
+  border-radius: 0 10px 10px 0;
+}
+
+.markdown-section pre,
+.markdown-section code {
+  border-radius: 9px;
+}
+
+.gradexa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 1.5rem 0 2rem;
+}
+
+.gradexa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--gradexa-primary);
+  border-radius: 9px;
+  font-weight: 650;
+  text-decoration: none !important;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.gradexa-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(57, 73, 171, .16);
+}
+
+.gradexa-button-primary {
+  color: #fff !important;
+  background: var(--gradexa-primary);
+}
+
+.gradexa-button-secondary {
+  color: var(--gradexa-primary) !important;
+  background: transparent;
+}
+
+.gradexa-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 1.25rem 0;
+}
+
+.gradexa-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 145px;
+  padding: 18px;
+  color: inherit !important;
+  text-decoration: none !important;
+  border: 1px solid var(--gradexa-border);
+  border-radius: 13px;
+  background: var(--gradexa-surface);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.gradexa-card:hover {
+  transform: translateY(-3px);
+  border-color: #aab5ef;
+  box-shadow: 0 10px 24px rgba(20, 32, 70, .07);
+}
+
+.gradexa-card strong {
+  font-size: 1.05rem;
+}
+
+.gradexa-card span:last-child {
+  color: var(--gradexa-muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.gradexa-card-icon {
+  font-size: 1.45rem;
+}
+
+@media (max-width: 600px) {
+  .gradexa-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gradexa-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Dark mode adjustments */
+[data-theme="dark"] .gradexa-card,
+.dark .gradexa-card {
+  --gradexa-surface: #171b27;
+  --gradexa-border: #30384a;
+  --gradexa-text: #eef1f8;
+}
+
+[data-theme="dark"] .gradexa-card span:last-child,
+.dark .gradexa-card span:last-child {
+  color: #aab3c5;
+}
